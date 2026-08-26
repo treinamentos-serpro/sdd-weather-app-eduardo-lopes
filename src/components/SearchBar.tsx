@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { type FormEvent, useState } from 'react';
 
 interface SearchBarProps {
   onSearch: (city: string) => void;
@@ -32,7 +32,8 @@ export default function SearchBar({ onSearch, disabled }: SearchBarProps) {
           onChange={(e) => setValue(e.target.value)}
           placeholder="Buscar cidade…"
           autoComplete="off"
-          className="flex-1 bg-transparent text-white placeholder-white/40 outline-none"
+          disabled={disabled}
+          className="flex-1 bg-transparent text-white placeholder-white/40 outline-none disabled:opacity-50"
         />
         <button
           type="submit"

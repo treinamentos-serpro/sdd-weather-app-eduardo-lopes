@@ -1,6 +1,7 @@
-import type { CurrentWeather as CurrentWeatherType, City, Unit } from '../types/weather';
+import { useEffect, useRef } from 'react';
 import { formatTemperature } from '../lib/temperature';
 import { getWeatherIcon, getWeatherLabel } from '../lib/weatherCodes';
+import type { City, CurrentWeather as CurrentWeatherType, Unit } from '../types/weather';
 
 interface CurrentWeatherProps {
   city: City;
@@ -28,14 +29,22 @@ function Metric({ icon, label, value }: MetricProps) {
   );
 }
 
-/** Seção "hero" com as condições atuais da cidade selecionada. */
+/** Seção "hero" com as condições atuais da cidade selecionada. Recebe foco a cada nova busca. */
 export default function CurrentWeather({ city, current, unit }: CurrentWeatherProps) {
   const location = [city.admin1, city.country].filter(Boolean).join(', ');
+  const ref = useRef<HTMLElement>(null);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: refoca ao trocar de cidade, não usa city.id no corpo
+  useEffect(() => {
+    ref.current?.focus();
+  }, [city.id]);
 
   return (
     <section
+      ref={ref}
+      tabIndex={-1}
       aria-label="Clima atual"
-      className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-md shadow-glass md:p-8"
+      className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-md shadow-glass focus:outline-2 focus:outline-offset-4 focus:outline-accent-400 md:p-8"
     >
       <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
         <div>
@@ -55,21 +64,9 @@ export default function CurrentWeather({ city, current, unit }: CurrentWeatherPr
 
         <div className="grid grid-cols-2 gap-3">
           <Metric icon="💧" label="Umidade" value={`${Math.round(current.humidity)}%`} />
-          <Metric
-            icon="💨"
-            label="Vento"
-            value={`${Math.round(current.windSpeed)} km/h`}
-          />
-          <Metric
-            icon="🌧️"
-            label="Precipitação"
-            value={`${current.precipitation} mm`}
-          />
-          <Metric
-            icon="📊"
-            label="Pressão"
-            value={`${Math.round(current.pressure)} hPa`}
-          />
+          <Metric icon="💨" label="Vento" value={`${Math.round(current.windSpeed)} km/h`} />
+          <Metric icon="🌧️" label="Precipitação" value={`${current.precipitation} mm`} />
+          <Metric icon="📊" label="Pressão" value={`${Math.round(current.pressure)} hPa`} />
         </div>
       </div>
     </section>

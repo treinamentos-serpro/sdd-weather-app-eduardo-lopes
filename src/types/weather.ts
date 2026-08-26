@@ -30,13 +30,16 @@ export interface CurrentWeather {
   time: string;
 }
 
-/** Um dia da previsão. Temperaturas sempre em °C. */
+/** Um dia da previsão. Temperaturas sempre em °C.
+ * Campos podem vir `null` quando a Open-Meteo não retorna o dado para o dia;
+ * a UI deve exibir um indicador de indisponibilidade, nunca inventar valores.
+ */
 export interface ForecastDay {
   date: string;
-  min: number;
-  max: number;
-  weatherCode: number;
-  precipitationProbability: number;
+  min: number | null;
+  max: number | null;
+  weatherCode: number | null;
+  precipitationProbability: number | null;
 }
 
 /** Agregado entregue à UI: cidade + clima atual + 5 dias de previsão. */

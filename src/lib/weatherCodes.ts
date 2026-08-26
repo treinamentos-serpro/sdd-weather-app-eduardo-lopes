@@ -42,15 +42,18 @@ const WEATHER_CODE_MAP: Record<number, WeatherInfo> = {
 };
 
 const UNKNOWN: WeatherInfo = { label: 'Condição desconhecida', icon: '🌡️' };
+const UNAVAILABLE: WeatherInfo = { label: 'Condição indisponível', icon: '❓' };
 
-export function getWeatherInfo(code: number): WeatherInfo {
+/** `code` pode ser `null` quando a Open-Meteo não retorna o dado para o dia/hora. */
+export function getWeatherInfo(code: number | null): WeatherInfo {
+  if (code === null) return UNAVAILABLE;
   return WEATHER_CODE_MAP[code] ?? UNKNOWN;
 }
 
-export function getWeatherLabel(code: number): string {
+export function getWeatherLabel(code: number | null): string {
   return getWeatherInfo(code).label;
 }
 
-export function getWeatherIcon(code: number): string {
+export function getWeatherIcon(code: number | null): string {
   return getWeatherInfo(code).icon;
 }

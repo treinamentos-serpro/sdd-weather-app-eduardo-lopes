@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 const geocoding = {
   results: [
@@ -49,10 +49,11 @@ test('fluxo completo: buscar → clima atual → previsão → trocar unidade', 
   await expect(page.getByRole('heading', { name: 'Seattle' })).toBeVisible();
   await expect(page.getByRole('region', { name: /previsão de 5 dias/i })).toBeVisible();
 
-  // 0°C exibido; após trocar para °F deve virar 32°.
-  await expect(page.getByText('0°').first()).toBeVisible();
+  // Escopado à região "Clima atual" para não colidir com valores da previsão.
+  const currentWeather = page.getByRole('region', { name: /clima atual/i });
+  await expect(currentWeather.getByText('0°')).toBeVisible();
   await page.getByRole('button', { name: '°F' }).click();
-  await expect(page.getByText('32°').first()).toBeVisible();
+  await expect(currentWeather.getByText('32°')).toBeVisible();
 });
 
 test('estado vazio quando a cidade não existe', async ({ page }) => {
@@ -73,4 +74,32 @@ test('viewport mobile renderiza o fluxo principal', async ({ page }) => {
   await page.getByLabel(/buscar cidade/i).fill('Seattle');
   await page.getByRole('button', { name: /buscar/i }).click();
   await expect(page.getByRole('heading', { name: 'Seattle' })).toBeVisible();
+});
+
+test('previsão incompleta exibe "—" em vez de dado inventado', async ({ page }) => {
+  await page.route('**/geocoding-api.open-meteo.com/**', (route) =>
+    route.fulfill({ json: geocoding }),
+  );
+  await page.route('**/api.open-meteo.com/**', (route) =>
+    route.fulfill({
+      json: {
+        ...forecast,
+        daily: {
+          ...forecast.daily,
+          weather_code: [3, 61, 80, 1, null],
+          temperature_2m_max: [20, 19, 22, 24, null],
+          temperature_2m_min: [12, 11, 13, 14, null],
+          precipitation_probability_max: [20, 90, 70, 10, null],
+        },
+      },
+    }),
+  );
+  await page.goto('/');
+
+  await page.getByLabel(/buscar cidade/i).fill('Seattle');
+  await page.getByRole('button', { name: /buscar/i }).click();
+
+  const forecastRegion = page.getByRole('region', { name: /previsão de 5 dias/i });
+  // O quinto dia tem máx, mín e chance de chuva ausentes → "—" em vez de NaN/undefined.
+  await expect(forecastRegion.getByText('—').first()).toBeVisible();
 });

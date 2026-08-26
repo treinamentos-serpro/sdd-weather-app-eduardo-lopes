@@ -1,12 +1,25 @@
+import { useEffect, useRef } from 'react';
+
 interface ErrorStateProps {
   message: string;
   onRetry: () => void;
 }
 
-/** Estado de erro com ação de "tentar novamente". */
+/** Estado de erro com ação de "tentar novamente". Recebe foco ao aparecer. */
 export default function ErrorState({ message, onRetry }: ErrorStateProps) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    ref.current?.focus();
+  }, []);
+
   return (
-    <div role="alert" className="flex flex-col items-center gap-4 py-16 text-center">
+    <div
+      ref={ref}
+      role="alert"
+      tabIndex={-1}
+      className="flex flex-col items-center gap-4 rounded-xl py-16 text-center focus:outline-2 focus:outline-offset-4 focus:outline-accent-400"
+    >
       <span aria-hidden="true" className="text-4xl">
         ⚠️
       </span>
